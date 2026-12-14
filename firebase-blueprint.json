@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "Instructor": {
+      "title": "Instructor",
+      "description": "Public profile for a studio workshop instructor (contains no PII).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the instructor."
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Primary creative discipline taught."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Short studio bio."
+        },
+        "studioRoom": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Primary studio table or room assignment."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["baby-blue", "bright-pink", "warm-yellow"],
+          "description": "Visual studio color theme."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the instructor is currently active in the public roster."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "specialty",
+        "bio",
+        "studioRoom",
+        "colorTheme",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Workshop": {
+      "title": "Workshop",
+      "description": "A scheduled workshop slot available for booking.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Workshop title."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional subtitle or audience tag."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Description of what attendees will make and bring."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Workshop discipline category."
+        },
+        "instructorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID referencing the instructors collection."
+        },
+        "instructorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Denormalized instructor display name."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO local date (YYYY-MM-DD)."
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "24-hour start time (HH:MM)."
+        },
+        "endTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "24-hour end time (HH:MM)."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Studio room or venue address."
+        },
+        "capacity": {
+          "type": "integer",
+          "description": "Maximum number of seats (1 to 50)."
+        },
+        "bookedCount": {
+          "type": "integer",
+          "description": "Currently confirmed seats booked (0 to capacity)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Workshop price in USD (0 to 1000)."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["baby-blue", "bright-pink", "warm-yellow"],
+          "description": "Poster card and calendar color block."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls public visibility in schedule queries."
+        },
+        "lastBookingId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$",
+          "description": "Booking ID used for atomic seat verification."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "description",
+        "category",
+        "instructorId",
+        "instructorName",
+        "date",
+        "startTime",
+        "endTime",
+        "location",
+        "capacity",
+        "bookedCount",
+        "price",
+        "colorTheme",
+        "isPublished",
+        "lastBookingId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "An authenticated attendee reservation for a workshop slot (contains attendee PII, isolated to owner and admin).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the booking owner."
+        },
+        "workshopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID referencing the workshops collection."
+        },
+        "workshopTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Snapshot of the booked workshop title."
+        },
+        "workshopDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Snapshot of the workshop date (YYYY-MM-DD)."
+        },
+        "workshopTime": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "description": "Snapshot of the formatted workshop time window."
+        },
+        "instructorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Snapshot of the instructor name."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Snapshot of the studio location."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["baby-blue", "bright-pink", "warm-yellow"],
+          "description": "Snapshot of the workshop color theme."
+        },
+        "attendeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the attendee."
+        },
+        "attendeeEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Email address for booking confirmation (PII)."
+        },
+        "seats": {
+          "type": "integer",
+          "description": "Number of seats reserved (1 to 6)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional accessibility or material notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled", "completed"],
+          "description": "Current reservation lifecycle state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "workshopId",
+        "workshopTitle",
+        "workshopDate",
+        "workshopTime",
+        "instructorName",
+        "location",
+        "colorTheme",
+        "attendeeName",
+        "attendeeEmail",
+        "seats",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin role assignment document (read-only from client).",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned administrative role."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin role was granted."
+        }
+      },
+      "required": ["role", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/instructors/{instructorId}": {
+      "schema": { "$ref": "#/entities/Instructor" },
+      "description": "Public roster of workshop instructors."
+    },
+    "/workshops/{workshopId}": {
+      "schema": { "$ref": "#/entities/Workshop" },
+      "description": "Scheduled workshop slots with capacity and atomic seat counts."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "User workshop reservations with owner/admin PII isolation."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted server-managed admin allowlist."
+    }
+  }
+}
